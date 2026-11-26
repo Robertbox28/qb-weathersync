@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>qb-weathersync</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <script type="text/javascript" src="script.js"></script>
+</head>
+<body>
+    <!-- Forecast HUD -->
+    <div id="forecast-box">
+        <div id="forecast-title"></div>
+        <div id="forecast"></div>
+    </div>
+    <div id="wind"></div>
+    <div id="sync"><span id="sync-label">Sync</span>: <span id="sync-status"></span></div>
+    <div id="altimeter">
+        <div class="altimeter-gauge">
+            <div class="altimeter-gauge-label">🌊 MSL</div>
+            <div class="altimeter-gauge-value"><span id="altitude-sea"></span> m</div>
+        </div>
+        <div class="altimeter-gauge">
+            <div class="altimeter-gauge-label">⛰️ AGL</div>
+            <div class="altimeter-gauge-value"><span id="altitude-terrain"></span> m</div>
+        </div>
+    </div>
+
+    <!-- Admin UI -->
+    <div id="admin-ui">
+        <div class="admin-ui-option-group">
+            <div class="title" data-label="time">Zeit</div>
+            <div class="input-group">
+                <div class="labelled-input">
+                    <div class="label" data-label="currentTime">Aktuelle Zeit:</div>
+                    <div class="input"><input type="text" id="cur-time" readonly></div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="setTime">Zeit setzen:</div>
+                    <div class="input split">
+                        <input type="number" id="new-hour" min="0" max="23" step="1" value="12">
+                        <input type="number" id="new-min" min="0" max="59" step="1" value="0">
+                        <button id="apply-time-btn" data-label="apply">Anwenden</button>
+                    </div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="freezeTime">Zeit einfrieren:</div>
+                    <div class="input"><input type="checkbox" id="time-freeze"></div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="timescale">Zeitskala:</div>
+                    <div class="input split">
+                        <input type="number" id="new-timescale" min="1" step="1" value="30">
+                        <button id="apply-timescale-btn" data-label="apply">Anwenden</button>
+                    </div>
+                </div>
+                <div class="labelled-input" id="realtime-row">
+                    <div class="label"></div>
+                    <div class="input hint" data-label="realtime">Echtzeit-Sync aktiv</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-ui-option-group">
+            <div class="title" data-label="weather">Wetter</div>
+            <div class="input-group">
+                <div class="labelled-input">
+                    <div class="label" data-label="zone">Zone:</div>
+                    <div class="input"><select id="new-zone"><option value="all" data-label="allZones">Alle Zonen</option></select></div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="currentWeather">Aktuelles Wetter:</div>
+                    <div class="input"><input type="text" id="cur-weather" readonly></div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="nextChange">Nächster Wechsel in:</div>
+                    <div class="input"><input type="text" id="next-change" readonly></div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="setWeather">Wetter setzen:</div>
+                    <div class="input"><select id="new-weather"></select></div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="transition">Übergang (Sek.):</div>
+                    <div class="input split">
+                        <input type="number" id="weather-transition" min="0" step="1" value="15">
+                        <button id="apply-weather-btn" data-label="apply">Anwenden</button>
+                    </div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="dynamicWeather">Dynamisches Wetter:</div>
+                    <div class="input"><input type="checkbox" id="weather-dynamic"></div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="permanentSnow">Dauerhafter Schnee:</div>
+                    <div class="input"><input type="checkbox" id="weather-snow"></div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="blackout">Blackout:</div>
+                    <div class="input"><input type="checkbox" id="weather-blackout"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-ui-option-group">
+            <div class="title" data-label="wind">Wind</div>
+            <div class="input-group">
+                <div class="labelled-input">
+                    <div class="label" data-label="direction">Richtung (°):</div>
+                    <div class="input split">
+                        <input type="text" id="cur-wind-direction" readonly>
+                        <input type="number" id="new-wind-direction" min="0" max="359" step="1" value="0">
+                    </div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="speed">Stärke (0-12):</div>
+                    <div class="input split">
+                        <input type="text" id="cur-wind-speed" readonly>
+                        <input type="number" id="new-wind-speed" min="0" max="12" step="0.5" value="0">
+                    </div>
+                </div>
+                <div class="labelled-input">
+                    <div class="label" data-label="freezeWind">Wind einfrieren:</div>
+                    <div class="input split">
+                        <input type="checkbox" id="wind-freeze">
+                        <button id="apply-wind-btn" data-label="apply">Anwenden</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-ui-controls">
+            <button id="admin-ui-close-btn" data-label="close">Schliessen</button>
+        </div>
+    </div>
+</body>
+</html>

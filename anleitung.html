@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qb-weathersync – Anleitung</title>
+<style>
+  :root {
+    --bg: #0e1320;
+    --panel: #161d2e;
+    --panel-2: #1c2539;
+    --line: #2a3550;
+    --text: #e6ebf5;
+    --muted: #9aa6bf;
+    --accent: #5cc8ff;
+    --accent-2: #ffd34d;
+    --ok: #57d68d;
+    --warn: #ffb347;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 80% -10%, #1d2b4d 0%, transparent 60%), var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent); }
+  .layout { display: grid; grid-template-columns: 250px 1fr; max-width: 1200px; margin: 0 auto; gap: 32px; padding: 32px 24px 80px; }
+  nav { position: sticky; top: 24px; align-self: start; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  nav b { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  nav a { display: block; color: var(--text); text-decoration: none; padding: 5px 8px; border-radius: 6px; font-size: 15px; }
+  nav a:hover { background: var(--panel-2); color: var(--accent); }
+  header.hero { grid-column: 1 / -1; padding: 24px 0 8px; }
+  .hero h1 { font-size: 40px; margin: 0 0 6px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); margin: 0; font-size: 18px; max-width: 760px; }
+  .badges { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 13px; color: var(--muted); }
+  main section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; margin-bottom: 24px; }
+  h2 { margin: 0 0 14px; font-size: 24px; display: flex; align-items: center; gap: 10px; }
+  h3 { margin: 22px 0 8px; font-size: 18px; color: var(--accent-2); }
+  p, li { color: #d3dae8; }
+  code { font-family: var(--mono); background: #0b1020; border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 14px; color: #bfe9ff; }
+  pre { background: #0b1020; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 14px; line-height: 1.5; color: #d6e2f5; }
+  pre code { background: none; border: 0; padding: 0; color: inherit; }
+  .c { color: #6f7d99; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  td code { white-space: nowrap; }
+  .note { border-left: 4px solid var(--accent); background: var(--panel-2); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .note.warn { border-color: var(--warn); }
+  .note.ok { border-color: var(--ok); }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 4px 0 12px 44px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #06121f; font-weight: 700; display: grid; place-items: center; }
+  .zones { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+  .zone { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .zone .icon { font-size: 26px; }
+  .zone b { display: block; margin: 4px 0 2px; }
+  .zone small { color: var(--muted); display: block; }
+  .zone code { font-size: 12px; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .tag.admin { background: #4a2330; color: #ff9fb4; }
+  .tag.user { background: #1f3d2c; color: #8ff0b6; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 24px; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<header class="hero">
+  <h1>🌦️ qb-<span>weathersync</span></h1>
+  <p>Synchronisiertes Wetter und Uhrzeit für QBCore, mit Vorhersage, Wetterzonen (inkl. Roxwood), Wind, Schnee mit glatten Strassen und einem Admin-Menü.</p>
+  <div class="badges">
+    <span class="badge">QBCore</span>
+    <span class="badge">FiveM · GTA V</span>
+    <span class="badge">Version 2.2.0</span>
+    <span class="badge">Deutsch &amp; Englisch</span>
+  </div>
+</header>
+
+<nav>
+  <b>Inhalt</b>
+  <a href="#features">Funktionen</a>
+  <a href="#install">Installation</a>
+  <a href="#config">Wichtigste Einstellungen</a>
+  <a href="#zones">Wetterzonen</a>
+  <a href="#snow">Schnee &amp; Glätte</a>
+  <a href="#commands">Befehle</a>
+  <a href="#adminui">Admin-Menü</a>
+  <a href="#forecast">Vorhersage</a>
+  <a href="#personal">Persönlicher Modus</a>
+  <a href="#exports">Exports &amp; Events</a>
+  <a href="#faq">Fehlerbehebung</a>
+</nav>
+
+<main>
+
+<section id="features">
+  <h2>✨ Funktionen</h2>
+  <ul>
+    <li><b>Synchronisierte Zeit</b> für alle Spieler: Echtzeit (z. B. Schweizer Zeit) oder eigene Zeitskala</li>
+    <li><b>Wettervorhersage</b> mit Uhrzeit und Windrichtung für die nächsten Wetterwechsel</li>
+    <li><b>6 Wetterzonen</b> mit eigenem Wetter: Los Santos, Wüste, Paleto/Norden, Mount Chiliad, Cayo Perico und Roxwood</li>
+    <li><b>Wetter-Muster</b> mit Wahrscheinlichkeiten pro Zone (z. B. Wüste meist sonnig, Chiliad mit Schnee)</li>
+    <li><b>Wind</b> mit Richtung und Stärke, der sich mit der Höhe verändert</li>
+    <li><b>Schnee am Boden</b> mit Reifenspuren, Fussabdrücken und <b>rutschigen Fahrzeugen</b></li>
+    <li><b>Admin-Menü</b> im Spiel für Zeit, Wetter, Zonen, Schnee, Blackout und Wind</li>
+    <li>Alle bisherigen qb-weathersync-Befehle, -Events und -Exports funktionieren weiter</li>
+  </ul>
+</section>
+
+<section id="install">
+  <h2>📦 Installation</h2>
+  <ol class="steps">
+    <li>Den bisherigen Ordner <code>qb-weathersync</code> in <code>resources/[qb]</code> sichern (z. B. als ZIP), dann löschen.</li>
+    <li>Den neuen Ordner <code>qb-weathersync</code> aus dem ZIP an dieselbe Stelle kopieren. Der Ordnername muss genau <code>qb-weathersync</code> lauten.</li>
+    <li>In der <code>server.cfg</code> muss die Ressource nach qb-core gestartet werden:
+<pre><code>ensure qb-core
+ensure qb-weathersync</code></pre></li>
+    <li>Damit die Texte auf Deutsch erscheinen, muss die Sprache gesetzt sein:
+<pre><code>setr qb_locale "de"</code></pre></li>
+    <li><code>config.lua</code> anpassen (siehe unten) und den Server neu starten, oder in der Server-Konsole <code>ensure qb-weathersync</code> ausführen.</li>
+  </ol>
+  <div class="note warn"><b>Datenbank:</b> Nicht nötig. Das Script speichert nichts dauerhaft. Nach einem Neustart beginnt jede Zone wieder mit ihrem <code>startWeather</code>.</div>
+</section>
+
+<section id="config">
+  <h2>⚙️ Wichtigste Einstellungen <small style="font-weight:400;color:var(--muted);font-size:15px">(config.lua)</small></h2>
+
+  <h3>Zeit</h3>
+  <table>
+    <tr><th>Einstellung</th><th>Standard</th><th>Bedeutung</th></tr>
+    <tr><td><code>Config.RealTimeSync</code></td><td><code>true</code></td><td>Ingame-Zeit = echte Uhrzeit (für alle Spieler gleich)</td></tr>
+    <tr><td><code>Config.RealTimeApiKey</code></td><td>–</td><td>Optional: Key von <a href="https://timezonedb.com" target="_blank" rel="noopener">timezonedb.com</a>. Ohne Key wird die Uhrzeit des Servers verwendet.</td></tr>
+    <tr><td><code>Config.RealTimeZone</code></td><td><code>'Europe/Zurich'</code></td><td>Zeitzone für die Echtzeit (nur mit API-Key)</td></tr>
+    <tr><td><code>Config.TimeScale</code></td><td><code>30</code></td><td>Wie schnell die Zeit läuft, wenn <code>RealTimeSync = false</code> ist. 30 = GTA-Standard (48 Minuten = 1 Ingame-Tag)</td></tr>
+    <tr><td><code>Config.BaseTime</code></td><td><code>8</code></td><td>Start-Uhrzeit nach Serverstart (nur ohne Echtzeit)</td></tr>
+  </table>
+
+  <h3>Wetter</h3>
+  <table>
+    <tr><th>Einstellung</th><th>Standard</th><th>Bedeutung</th></tr>
+    <tr><td><code>Config.DynamicWeather</code></td><td><code>true</code></td><td>Wetter wechselt automatisch</td></tr>
+    <tr><td><code>Config.NewWeatherTimer</code></td><td><code>7</code></td><td>Echte Minuten zwischen zwei Wetterwechseln</td></tr>
+    <tr><td><code>Config.MaxForecast</code></td><td><code>12</code></td><td>Anzahl Einträge in der Vorhersage</td></tr>
+    <tr><td><code>Config.UseWeatherPattern</code></td><td><code>true</code></td><td><code>false</code> = alte qb-Logik ohne Muster</td></tr>
+    <tr><td><code>Config.UseWeatherZones</code></td><td><code>true</code></td><td><code>false</code> = ein Wetter für die ganze Map</td></tr>
+  </table>
+
+  <h3>Wind</h3>
+  <table>
+    <tr><th>Einstellung</th><th>Standard</th><th>Bedeutung</th></tr>
+    <tr><td><code>Config.WindDirection</code></td><td><code>0.0</code></td><td>Start-Windrichtung in Grad (0 = Norden)</td></tr>
+    <tr><td><code>Config.WindSpeed</code></td><td><code>0.0</code></td><td>Windstärke 0–12. 0 = das Spiel entscheidet je nach Wetter</td></tr>
+    <tr><td><code>Config.WindIsFrozen</code></td><td><code>false</code></td><td><code>true</code> = Windrichtung bleibt gleich</td></tr>
+  </table>
+</section>
+
+<section id="zones">
+  <h2>🗺️ Wetterzonen</h2>
+  <p>Jede Zone hat ihr eigenes Wetter und ihre eigene Vorhersage. Spieler sehen das Wetter der Zone, in der sie gerade sind. Beim Überqueren einer Grenze geht das Wetter in <code>Config.ZoneTransition</code> Sekunden (Standard 20) über.</p>
+
+  <div class="zones">
+    <div class="zone"><div class="icon">🏝️</div><b>Cayo Perico</b><small>Name: <code>cayo</code> · Muster: tropical</small><small>Sonne, Regen, Gewitter, nie Schnee</small></div>
+    <div class="zone"><div class="icon">🌲</div><b>Roxwood</b><small>Name: <code>roxwood</code> · Muster: north</small><small>Wolken, Nebel, Regen</small></div>
+    <div class="zone"><div class="icon">🏔️</div><b>Mount Chiliad</b><small>Name: <code>chiliad</code> · Muster: mountain</small><small>Mit Schnee bis Schneesturm, rutschig</small></div>
+    <div class="zone"><div class="icon">🌆</div><b>Los Santos</b><small>Name: <code>city</code> · Muster: default</small><small>Normales Stadtwetter (Hauptzone)</small></div>
+    <div class="zone"><div class="icon">🏜️</div><b>Sandy Shores / Wüste</b><small>Name: <code>desert</code> · Muster: desert</small><small>Meist sonnig/dunstig, selten Gewitter</small></div>
+    <div class="zone"><div class="icon">🌧️</div><b>Paleto / Norden</b><small>Name: <code>north</code> · Muster: north</small><small>Alles, was keine andere Zone ist</small></div>
+  </div>
+
+  <h3>Reihenfolge</h3>
+  <p>Die Zonen werden von oben nach unten geprüft, die <b>erste passende</b> gewinnt. Darum steht Cayo Perico vor Los Santos und Mount Chiliad vor Paleto. Die Zone ohne <code>areas</code> ist die Rückfall-Zone für den Rest der Map.</p>
+
+  <h3>Bereichs-Typen</h3>
+<pre><code><span class="c">-- Rechteck</span>
+{ type = 'box', minX = -500.0, maxX = 4500.0, minY = 1600.0, maxY = 4300.0 }
+
+<span class="c">-- Kreis</span>
+{ type = 'circle', x = 500.0, y = 5550.0, radius = 800.0 }
+
+<span class="c">-- GTA-Gebietsname (z. B. von einer Map-Erweiterung)</span>
+{ type = 'gamezone', names = { 'ROXWOOD' } }</code></pre>
+
+  <h3>Zonengrenzen prüfen mit <code>/weatherzone</code></h3>
+  <p>Stell dich an die gewünschte Stelle und gib <code>/weatherzone</code> ein. Angezeigt werden die Koordinaten, der GTA-Gebietsname und die Wetterzone (auch in der F8-Konsole).</p>
+  <div class="note warn"><b>Roxwood:</b> Roxwood wird über den Gebietsnamen <code>ROXWOOD</code> erkannt. Prüfe an mehreren Orten in Roxwood mit <code>/weatherzone</code>, ob dieser Name überall erscheint. Zeigt ein Ort einen anderen Namen, trag ihn zusätzlich ein:
+<pre><code>areas = { { type = 'gamezone', names = { 'ROXWOOD', 'ANDERERNAME' } } },</code></pre></div>
+
+  <h3>Eigene Zone hinzufügen</h3>
+<pre><code>{
+    name = 'insel', label = 'Meine Insel', pattern = 'tropical', startWeather = 'CLEAR',
+    areas = { { type = 'circle', x = 1000.0, y = -5000.0, radius = 600.0 } },
+},</code></pre>
+  <p>Der <code>name</code> wird im Befehl benutzt (<code>/weather rain insel</code>), das <code>label</code> wird angezeigt.</p>
+
+  <h3>Wetter-Muster anpassen</h3>
+  <p>In <code>Config.WeatherPatterns</code> steht für jede Wetterart, welches Wetter mit welcher Wahrscheinlichkeit (in %) folgen kann. <b>Jeder Block muss zusammen 100 ergeben.</b> Fehler werden beim Start in der Server-Konsole rot angezeigt.</p>
+<pre><code>desert = {
+    ['EXTRASUNNY'] = { ['EXTRASUNNY'] = 50, ['CLEAR'] = 35, ['SMOG'] = 15 },  <span class="c">-- = 100</span>
+    ...
+},</code></pre>
+</section>
+
+<section id="snow">
+  <h2>❄️ Schnee &amp; Glätte</h2>
+  <table>
+    <tr><th>Einstellung</th><th>Standard</th><th>Bedeutung</th></tr>
+    <tr><td><code>Config.PermanentSnow</code></td><td><code>false</code></td><td>Überall dauerhaft Schnee am Boden (z. B. Winter-Event), ausser auf Cayo Perico</td></tr>
+    <tr><td><code>Config.DynamicSnow</code></td><td><code>true</code></td><td>Schnee am Boden bei Schnee-Wetter (SNOW, SNOWLIGHT, BLIZZARD, XMAS)</td></tr>
+    <tr><td><code>Config.DisableSnowOnCayoPerico</code></td><td><code>true</code></td><td>Auf Cayo Perico nie Schnee</td></tr>
+    <tr><td><code>Config.SlipperySnow</code></td><td><code>true</code></td><td>Fahrzeuge rutschen bei Schnee am Boden</td></tr>
+    <tr><td><code>Config.SlipperySnowGrip</code></td><td><code>0.6</code></td><td>Grip: 1.0 normal · 0.5 sehr glatt · 0.3 Eisbahn</td></tr>
+    <tr><td><code>Config.SlipperySnowLowSpeed</code></td><td><code>1.5</code></td><td>Mehr Durchdrehen der Räder beim Anfahren</td></tr>
+    <tr><td><code>Config.SlipperySnowOnXmas</code></td><td><code>false</code></td><td>XMAS ist von sich aus rutschig. <code>true</code> = zusätzlich glätten</td></tr>
+  </table>
+  <p>Liegt Schnee, gibt es <b>Reifenspuren</b>, <b>Fussabdrücke</b> und <b>rutschige Fahrzeuge</b>. Das Auto bekommt seine normalen Werte zurück, sobald man aussteigt oder der Schnee weg ist.</p>
+  <div class="note"><b>Hinweis:</b> Nur Fahrzeuge rutschen. Spieler zu Fuss rutschen nur beim echten XMAS-Wetter.</div>
+</section>
+
+<section id="commands">
+  <h2>⌨️ Befehle</h2>
+  <h3>Wetter</h3>
+  <table>
+    <tr><th>Befehl</th><th>Beschreibung</th></tr>
+    <tr><td><code>/weather [typ]</code><span class="tag admin">Admin</span></td><td>Wetter in allen Zonen setzen</td></tr>
+    <tr><td><code>/weather [typ] [zone]</code><span class="tag admin">Admin</span></td><td>Wetter nur in einer Zone, z. B. <code>/weather snow chiliad</code></td></tr>
+    <tr><td><code>/weather [typ] [zone] [sek]</code><span class="tag admin">Admin</span></td><td>Mit Übergangszeit, z. B. <code>/weather thunder city 60</code></td></tr>
+    <tr><td><code>/nextweather (zone)</code><span class="tag admin">Admin</span></td><td>Zum nächsten Wetter der Vorhersage springen</td></tr>
+    <tr><td><code>/freezeweather</code><span class="tag admin">Admin</span></td><td>Automatische Wetterwechsel ein/aus</td></tr>
+    <tr><td><code>/snow</code><span class="tag admin">Admin</span></td><td>Dauerhaften Schnee ein/aus</td></tr>
+    <tr><td><code>/wind (grad) (stärke) (0/1)</code><span class="tag admin">Admin</span></td><td>Wind anzeigen oder setzen, z. B. <code>/wind 270 6 1</code> (1 = Richtung einfrieren)</td></tr>
+    <tr><td><code>/blackout</code><span class="tag admin">Admin</span></td><td>Stromausfall ein/aus</td></tr>
+    <tr><td><code>/weatherzone</code><span class="tag admin">Admin</span></td><td>Position, GTA-Gebiet und Wetterzone anzeigen</td></tr>
+    <tr><td><code>/weatherui</code><span class="tag admin">Admin</span></td><td>Admin-Menü öffnen</td></tr>
+    <tr><td><code>/forecast</code><span class="tag user">Alle</span></td><td>Wettervorhersage ein-/ausblenden</td></tr>
+  </table>
+  <p>Wetterarten: <code>extrasunny</code> <code>clear</code> <code>neutral</code> <code>smog</code> <code>foggy</code> <code>overcast</code> <code>clouds</code> <code>clearing</code> <code>rain</code> <code>thunder</code> <code>snow</code> <code>blizzard</code> <code>snowlight</code> <code>xmas</code> <code>halloween</code></p>
+  <p>Zonen: <code>city</code> <code>desert</code> <code>north</code> <code>chiliad</code> <code>cayo</code> <code>roxwood</code> oder <code>all</code></p>
+
+  <h3>Zeit</h3>
+  <table>
+    <tr><th>Befehl</th><th>Beschreibung</th></tr>
+    <tr><td><code>/time [stunde] [minute]</code><span class="tag admin">Admin</span></td><td>Uhrzeit setzen, z. B. <code>/time 22 30</code></td></tr>
+    <tr><td><code>/morning</code> <code>/noon</code> <code>/evening</code> <code>/night</code><span class="tag admin">Admin</span></td><td>09:00 / 12:00 / 18:00 / 23:00</td></tr>
+    <tr><td><code>/freezetime</code><span class="tag admin">Admin</span></td><td>Zeit anhalten/weiterlaufen lassen</td></tr>
+    <tr><td><code>/timescale (wert)</code><span class="tag admin">Admin</span></td><td>Zeitskala anzeigen/setzen (nur ohne Echtzeit)</td></tr>
+  </table>
+</section>
+
+<section id="adminui">
+  <h2>🛠️ Admin-Menü <code>/weatherui</code></h2>
+  <p>Im Menü kannst du alles mit der Maus einstellen. Die Werte werden jede Sekunde aktualisiert.</p>
+  <ul>
+    <li><b>Zeit:</b> aktuelle Uhrzeit, Zeit setzen, Zeit einfrieren, Zeitskala</li>
+    <li><b>Wetter:</b> Zone wählen (oder „Alle Zonen“), Wetter und Übergang setzen, dynamisches Wetter, dauerhafter Schnee, Blackout</li>
+    <li><b>Wind:</b> Richtung, Stärke, einfrieren</li>
+  </ul>
+  <p>Schliessen mit dem Button oder mit <b>ESC</b>. Checkboxen wirken sofort, für Felder gibt es „Anwenden“.</p>
+</section>
+
+<section id="forecast">
+  <h2>📅 Vorhersage <code>/forecast</code></h2>
+  <p>Zeigt rechts die Vorhersage <b>der Zone, in der du gerade bist</b>: Uhrzeit, Wetter-Symbol und Windrichtung. Die erste, gelbe Zeile ist das aktuelle Wetter. Dazu kommen unten der aktuelle Wind und links ein Höhenmesser (über Meer / über Boden). Nochmals <code>/forecast</code> blendet die Anzeige aus.</p>
+</section>
+
+<section id="personal">
+  <h2>👤 Persönlicher Modus</h2>
+  <p>Diese Befehle ändern Zeit oder Wetter <b>nur für dich selbst</b>, z. B. für Screenshots oder Videos. Alle anderen Spieler sehen weiterhin das normale Wetter.</p>
+  <table>
+    <tr><th>Befehl</th><th>Beschreibung</th></tr>
+    <tr><td><code>/weathersync</code></td><td>Sync für dich ein/aus (zurück zum normalen Wetter)</td></tr>
+    <tr><td><code>/mytime [h] (m)</code></td><td>Eigene Uhrzeit</td></tr>
+    <tr><td><code>/myweather [typ] (1)</code></td><td>Eigenes Wetter, mit <code>1</code> zusätzlich Schnee am Boden</td></tr>
+  </table>
+  <div class="note">Wer diese Befehle nutzen darf, legt <code>Config.PersonalSyncPermission</code> fest: <code>'admin'</code> (Standard) oder <code>'user'</code> für alle. Für RP empfohlen: <code>'admin'</code>, sonst könnte sich jemand nachts Tag einstellen.</div>
+</section>
+
+<section id="exports">
+  <h2>🔌 Exports &amp; Events</h2>
+  <h3>Server-Exports</h3>
+<pre><code>exports['qb-weathersync']:setWeather('RAIN')                <span class="c">-- alle Zonen</span>
+exports['qb-weathersync']:setWeather('SNOW', 30, 'chiliad')  <span class="c">-- Zone, 30 Sek. Übergang</span>
+exports['qb-weathersync']:getWeatherState()                 <span class="c">-- Wetter der Hauptzone (Los Santos)</span>
+exports['qb-weathersync']:getWeatherState('roxwood')        <span class="c">-- Wetter einer Zone</span>
+exports['qb-weathersync']:getZoneWeathers()                 <span class="c">-- { city = 'CLEAR', desert = ... }</span>
+exports['qb-weathersync']:getForecast('north')
+exports['qb-weathersync']:nextWeatherStage('desert')
+exports['qb-weathersync']:resetWeather()
+exports['qb-weathersync']:setTime(22, 0)
+exports['qb-weathersync']:getTime()                         <span class="c">-- hour, minute</span>
+exports['qb-weathersync']:setBlackout(true)
+exports['qb-weathersync']:setTimeFreeze(true)
+exports['qb-weathersync']:setDynamicWeather(false)
+exports['qb-weathersync']:setWind(270, 6, true)
+exports['qb-weathersync']:getWind()                         <span class="c">-- { direction, speed, frozen }</span>
+exports['qb-weathersync']:setPermanentSnow(true)
+exports['qb-weathersync']:setTimescale(30)</code></pre>
+
+  <h3>Client-Exports</h3>
+<pre><code>exports['qb-weathersync']:getCurrentZone()   <span class="c">-- z. B. 'roxwood'</span>
+exports['qb-weathersync']:isSnowOnGround()
+exports['qb-weathersync']:setSyncEnabled(false)
+exports['qb-weathersync']:setMyWeather('CLEAR', 5.0, false)
+exports['qb-weathersync']:setMyTime(12, 0)</code></pre>
+
+  <h3>Events für Innenräume</h3>
+  <p>Wie bisher: Wohnungen und Häuser schalten den Sync beim Betreten ab und beim Verlassen wieder ein.</p>
+<pre><code>TriggerEvent('qb-weathersync:client:DisableSync')  <span class="c">-- klares Wetter, 18:00</span>
+TriggerEvent('qb-weathersync:client:EnableSync')</code></pre>
+</section>
+
+<section id="faq">
+  <h2>🩺 Fehlerbehebung</h2>
+  <h3>Die Uhrzeit stimmt nicht</h3>
+  <p>Mit <code>RealTimeSync = true</code> und ohne API-Key gilt die Uhrzeit des Servers. Steht dein Server in einer anderen Zeitzone, trag einen Key von timezonedb.com in <code>Config.RealTimeApiKey</code> ein.</p>
+  <h3>Ein Ort ist in der falschen Zone</h3>
+  <p>Mit <code>/weatherzone</code> die Koordinaten ablesen und die Bereiche in <code>Config.WeatherZones</code> anpassen. Die Reihenfolge der Zonen ist wichtig.</p>
+  <h3>Rot in der Server-Konsole: „do not add up to 100“</h3>
+  <p>In einem Wetter-Muster ergibt ein Block nicht genau 100. Zahlen korrigieren und neu starten.</p>
+  <h3>Autos rutschen zu stark oder zu wenig</h3>
+  <p><code>Config.SlipperySnowGrip</code> anpassen. Jedes Auto hat andere Grundwerte, darum am besten mit <code>/weather snow</code> testen.</p>
+  <h3>Der Wind dreht falsch herum</h3>
+  <p>Die Windrichtung wird in Grad übergeben, genau wie im Original-weathersync. Sollte das im Spiel nicht passen, kann sie angepasst werden.</p>
+  <h3>Texte sind auf Englisch</h3>
+  <p>In der <code>server.cfg</code> <code>setr qb_locale "de"</code> setzen.</p>
+</section>
+
+<footer>
+  Autor: Robertbox28 · <a href="https://robertbox28.ch" target="_blank" rel="noopener">robertbox28.ch</a> · Für Culture City<br>
+  <small>Basiert auf qb-weathersync (QBCore, GPL-3.0) und weathersync (kibukj)</small>
+</footer>
+
+</main>
+</div>
+</body>
+</html>
