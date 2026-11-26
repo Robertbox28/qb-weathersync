@@ -11,6 +11,19 @@ Synchronisiertes Wetter und Uhrzeit für QBCore, erweitert um die Funktionen von
 
 📖 **Vollständige Anleitung:** [`anleitung.html`](anleitung.html) (im Browser öffnen)
 
+## Vorschau
+
+| Admin-Menü (`/weatherui`) | Vorhersage (`/forecast`) |
+|---|---|
+| <img src="docs/vorschau/admin-menue.jpg" width="360" alt="Admin-Menü mit Zeit, Wetter pro Zone und Wind"> | <img src="docs/vorschau/vorhersage.jpg" width="200" alt="Wettervorhersage für die nächsten Stunden in Los Santos"> |
+| Zeit, Wetter pro Zone und Wind einstellen | Die nächsten Stunden für die aktuelle Zone |
+
+Admin-Menü und Vorhersage sind mit Beispieldaten dargestellt.
+
+### Wetterzonen
+
+![Die 6 Wetterzonen mit ihren Wetter-Mustern](docs/vorschau/wetterzonen.jpg)
+
 ## Installation
 
 1. Alten Ordner `qb-weathersync` in `resources/[qb]` sichern und ersetzen.
